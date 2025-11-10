@@ -121,12 +121,7 @@ class ColorToolApp {
             }
         });
 
-        // 监听 Tauri 快捷键事件
-        if (window.__TAURI__) {
-            window.__TAURI__.event.listen('start-color-pick', () => {
-                this.startColorPicker();
-            });
-        }
+        // Tauri 功能已移除，仅保留 Web 版
 
         // ===== 图片提取颜色事件 =====
         // 点击上传区域
@@ -229,33 +224,11 @@ class ColorToolApp {
     // ===== 取色功能 =====
     startColorPicker() {
         this.isPickerActive = true;
-        document.getElementById('picker-overlay').classList.remove('hidden');
 
-        // 如果是 Tauri 环境，调用后端取色
-        if (window.__TAURI__) {
-            this.startTauriColorPicker();
-        } else {
-            // Web 环境的模拟取色
-            this.startWebColorPicker();
-        }
-    }
-
-    async startTauriColorPicker() {
-        try {
-            const { invoke } = window.__TAURI__.tauri;
-            const result = await invoke('pick_color_at_cursor');
-            this.handlePickedColor(result.hex);
-        } catch (error) {
-            console.error('取色失败:', error);
-            alert('取色失败，请重试');
-        }
-    }
-
-    startWebColorPicker() {
-        // Web 环境下，提示用户手动输入颜色
+        // Web 版：提示用户手动输入颜色
         this.cancelColorPicker();
 
-        const color = prompt('Web 版无法直接取色，请输入颜色值：\n支持格式：#FF0000、rgb(255,0,0)、red 等');
+        const color = prompt('Web 版无法直接取色，请输入颜色值：\n支持格式：#FF0000、rgb(255,0,0)、hsl(0,100%,50%) 等');
         if (color) {
             const result = ColorUtils.convertToAllFormats(color);
             if (result) {
@@ -526,9 +499,8 @@ class ColorToolApp {
 
     async copyToClipboardDirect(text) {
         try {
-            if (window.__TAURI__) {
-                await window.__TAURI__.clipboard.writeText(text);
-            } else if (navigator.clipboard) {
+            // Web 版：使用标准剪贴板 API
+            if (navigator.clipboard) {
                 await navigator.clipboard.writeText(text);
             } else {
                 // 降级方案

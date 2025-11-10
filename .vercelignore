@@ -1,0 +1,12 @@
+# Tauri 备份文件
+src-tauri.backup
+tauri.conf.json.backup
+
+# Node modules
+node_modules
+
+# 其他不需要部署的文件
+*.bat
+package-lock.json
+.git
+.gitignore

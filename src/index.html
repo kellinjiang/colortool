@@ -22,52 +22,51 @@
 
         <!-- 主内容区 -->
         <main class="main-content">
-            <!-- 1. 屏幕取色区域 -->
-            <section class="section color-picker-section">
-                <h2>📸 屏幕取色</h2>
-                <div class="picker-controls">
-                    <button id="start-pick-btn" class="primary-btn">
-                        开始取色
-                    </button>
-                    <span class="shortcut-hint">快捷键: Ctrl+Alt+C</span>
-                </div>
-                <div id="current-color-display" class="current-color-display">
-                    <div class="color-preview" id="color-preview-box"></div>
-                    <div class="color-info">
-                        <span id="current-color-hex">#FFFFFF</span>
-                        <button class="copy-btn" data-copy="hex" title="复制">📋</button>
+            <!-- 1. 取色区域（屏幕取色 + 图片取色） -->
+            <div class="two-column-grid">
+                <!-- 左侧：屏幕取色 -->
+                <section class="section color-picker-section">
+                    <h2>📸 屏幕取色</h2>
+                    <div class="picker-controls">
+                        <button id="start-pick-btn" class="primary-btn">开始取色</button>
+                        <span class="shortcut-hint">Ctrl+K</span>
                     </div>
-                </div>
-            </section>
-
-            <!-- 1.5 从图片提取颜色 -->
-            <section class="section image-extract-section">
-                <h2>🖼️ 从图片提取颜色</h2>
-                <div class="image-upload-area" id="image-upload-area">
-                    <input type="file" id="image-file-input" accept="image/*" style="display: none;">
-                    <div class="upload-prompt">
-                        <div class="upload-icon">📁</div>
-                        <p>点击或拖拽图片到这里</p>
-                        <p class="upload-hint">支持 JPG、PNG、GIF、WebP</p>
-                    </div>
-                </div>
-                <div id="image-preview-container" class="image-preview-container hidden">
-                    <div class="image-preview-header">
-                        <span>点击图片任意位置取色</span>
-                        <button id="clear-image-btn" class="text-btn">清除图片</button>
-                    </div>
-                    <div class="image-preview-wrapper">
-                        <canvas id="image-canvas"></canvas>
-                        <div id="picker-cursor" class="picker-cursor hidden"></div>
-                    </div>
-                    <div id="extracted-colors" class="extracted-colors">
-                        <h3>提取的主色调</h3>
-                        <div id="extracted-colors-list" class="extracted-colors-list">
-                            <!-- 动态生成 -->
+                    <div id="current-color-display" class="current-color-display">
+                        <div class="color-preview" id="color-preview-box"></div>
+                        <div class="color-info">
+                            <span id="current-color-hex">#FFFFFF</span>
+                            <button class="copy-btn" data-copy="hex" title="复制">📋</button>
                         </div>
                     </div>
-                </div>
-            </section>
+                </section>
+
+                <!-- 右侧：图片取色 -->
+                <section class="section image-extract-section">
+                    <h2>🖼️ 图片取色</h2>
+                    <div class="image-upload-area" id="image-upload-area">
+                        <input type="file" id="image-file-input" accept="image/*" style="display: none;">
+                        <div class="upload-prompt">
+                            <div class="upload-icon">📁</div>
+                            <p>点击或拖拽图片</p>
+                        </div>
+                    </div>
+                    <div id="image-preview-container" class="image-preview-container hidden">
+                        <div class="image-preview-header">
+                            <span>点击图片取色</span>
+                            <button id="clear-image-btn" class="text-btn">清除</button>
+                        </div>
+                        <div class="image-preview-wrapper">
+                            <canvas id="image-canvas"></canvas>
+                            <div id="picker-cursor" class="picker-cursor hidden"></div>
+                        </div>
+                        <div id="extracted-colors" class="extracted-colors">
+                            <div id="extracted-colors-list" class="extracted-colors-list">
+                                <!-- 动态生成 -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
 
             <!-- 2. 颜色转换区域 -->
             <section class="section color-convert-section">
@@ -201,29 +200,43 @@
                 </div>
             </section>
 
-            <!-- 3. 色轮选择器 -->
-            <section class="section color-wheel-section">
-                <h2>🎨 色轮选择器</h2>
-                <div class="wheel-controls">
-                    <label>配色模式:</label>
-                    <select id="harmony-mode" class="harmony-select">
-                        <option value="complementary">互补色</option>
-                        <option value="triadic">三元色</option>
-                        <option value="analogous">类似色</option>
-                        <option value="split-complementary">分裂互补</option>
-                        <option value="tetradic">四元色</option>
-                    </select>
-                </div>
-                <div class="wheel-container">
-                    <canvas id="color-wheel-canvas" width="300" height="300"></canvas>
-                </div>
-                <div id="harmony-colors" class="harmony-colors">
-                    <!-- 动态生成和谐色 -->
-                </div>
-                <button id="save-harmony-btn" class="secondary-btn">保存为调色板</button>
-            </section>
+            <!-- 色轮选择器 + 我的调色板 -->
+            <div class="two-column-grid">
+                <!-- 左侧：色轮选择器 -->
+                <section class="section color-wheel-section">
+                    <h2>🎨 色轮选择器</h2>
+                    <div class="wheel-controls">
+                        <label>配色模式:</label>
+                        <select id="harmony-mode" class="harmony-select">
+                            <option value="complementary">互补色</option>
+                            <option value="triadic">三元色</option>
+                            <option value="analogous">类似色</option>
+                            <option value="split-complementary">分裂互补</option>
+                            <option value="tetradic">四元色</option>
+                        </select>
+                    </div>
+                    <div class="wheel-container">
+                        <canvas id="color-wheel-canvas" width="300" height="300"></canvas>
+                    </div>
+                    <div id="harmony-colors" class="harmony-colors">
+                        <!-- 动态生成和谐色 -->
+                    </div>
+                    <button id="save-harmony-btn" class="secondary-btn">保存为调色板</button>
+                </section>
 
-            <!-- 4. AI主题推荐 -->
+                <!-- 右侧：我的调色板 -->
+                <section class="section palette-section">
+                    <h2>📚 我的调色板</h2>
+                    <div class="palette-header">
+                        <button id="new-palette-btn" class="secondary-btn">+ 新建调色板</button>
+                    </div>
+                    <div id="palette-list" class="palette-list">
+                        <!-- 动态加载用户调色板 -->
+                    </div>
+                </section>
+            </div>
+
+            <!-- 主题推荐 -->
             <section class="section theme-recommend-section">
                 <h2>✨ 主题配色推荐</h2>
                 <div class="theme-categories">
@@ -240,18 +253,7 @@
                 </div>
             </section>
 
-            <!-- 5. 我的调色板 -->
-            <section class="section palette-section">
-                <h2>📚 我的调色板</h2>
-                <div class="palette-header">
-                    <button id="new-palette-btn" class="secondary-btn">+ 新建调色板</button>
-                </div>
-                <div id="palette-list" class="palette-list">
-                    <!-- 动态加载用户调色板 -->
-                </div>
-            </section>
-
-            <!-- 6. 历史记录 -->
+            <!-- 历史记录 -->
             <section class="section history-section">
                 <h2>⏱️ 历史记录</h2>
                 <div class="history-controls">
