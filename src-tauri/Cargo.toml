@@ -1,0 +1,24 @@
+[package]
+name = "colortool"
+version = "1.0.0"
+description = "AI辅助取色与色彩管理工具"
+authors = ["you"]
+license = ""
+repository = ""
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "1.5", features = [] }
+
+[dependencies]
+tauri = { version = "1.5", features = ["clipboard-all", "global-shortcut-all", "shell-open", "fs-read-file", "fs-write-file", "fs-create-dir", "fs-exists"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+image = "0.24"
+screenshots = "0.6"
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.51", features = ["Win32_UI_WindowsAndMessaging", "Win32_Graphics_Gdi"] }

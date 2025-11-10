@@ -1,0 +1,12 @@
+{
+  "name": "colortool",
+  "version": "1.0.0",
+  "description": "AI辅助取色与色彩管理工具",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^1.5.0"
+  }
+}

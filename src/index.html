@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ColorTool - 取色工具</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 顶部标题栏 -->
+        <header class="app-header">
+            <h1>🌈 ColorTool</h1>
+            <div class="header-actions">
+                <button id="theme-toggle-btn" class="icon-btn" title="切换深色/浅色模式">
+                    <span id="theme-icon">🌙</span>
+                </button>
+                <button id="minimize-btn" class="icon-btn" title="最小化">―</button>
+                <button id="close-btn" class="icon-btn" title="关闭">×</button>
+            </div>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 1. 屏幕取色区域 -->
+            <section class="section color-picker-section">
+                <h2>📸 屏幕取色</h2>
+                <div class="picker-controls">
+                    <button id="start-pick-btn" class="primary-btn">
+                        开始取色
+                    </button>
+                    <span class="shortcut-hint">快捷键: Ctrl+Alt+C</span>
+                </div>
+                <div id="current-color-display" class="current-color-display">
+                    <div class="color-preview" id="color-preview-box"></div>
+                    <div class="color-info">
+                        <span id="current-color-hex">#FFFFFF</span>
+                        <button class="copy-btn" data-copy="hex" title="复制">📋</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 1.5 从图片提取颜色 -->
+            <section class="section image-extract-section">
+                <h2>🖼️ 从图片提取颜色</h2>
+                <div class="image-upload-area" id="image-upload-area">
+                    <input type="file" id="image-file-input" accept="image/*" style="display: none;">
+                    <div class="upload-prompt">
+                        <div class="upload-icon">📁</div>
+                        <p>点击或拖拽图片到这里</p>
+                        <p class="upload-hint">支持 JPG、PNG、GIF、WebP</p>
+                    </div>
+                </div>
+                <div id="image-preview-container" class="image-preview-container hidden">
+                    <div class="image-preview-header">
+                        <span>点击图片任意位置取色</span>
+                        <button id="clear-image-btn" class="text-btn">清除图片</button>
+                    </div>
+                    <div class="image-preview-wrapper">
+                        <canvas id="image-canvas"></canvas>
+                        <div id="picker-cursor" class="picker-cursor hidden"></div>
+                    </div>
+                    <div id="extracted-colors" class="extracted-colors">
+                        <h3>提取的主色调</h3>
+                        <div id="extracted-colors-list" class="extracted-colors-list">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. 颜色转换区域 -->
+            <section class="section color-convert-section">
+                <h2>🔄 颜色转换</h2>
+                <div class="convert-input-group">
+                    <input
+                        type="text"
+                        id="color-input"
+                        placeholder="输入颜色值 (如: #1A2B3C, rgb(26,43,60))"
+                        class="color-input"
+                    >
+                    <button id="convert-btn" class="primary-btn">转换</button>
+                </div>
+                <div id="convert-results" class="convert-results">
+                    <div class="result-item">
+                        <label>HEX:</label>
+                        <span id="hex-output">#000000</span>
+                        <button class="copy-btn" data-copy="hex">📋</button>
+                    </div>
+                    <div class="result-item">
+                        <label>RGB:</label>
+                        <span id="rgb-output">rgb(0, 0, 0)</span>
+                        <button class="copy-btn" data-copy="rgb">📋</button>
+                    </div>
+                    <div class="result-item">
+                        <label>HSL:</label>
+                        <span id="hsl-output">hsl(0, 0%, 0%)</span>
+                        <button class="copy-btn" data-copy="hsl">📋</button>
+                    </div>
+                    <div class="result-item">
+                        <label>HSV:</label>
+                        <span id="hsv-output">hsv(0, 0%, 0%)</span>
+                        <button class="copy-btn" data-copy="hsv">📋</button>
+                    </div>
+                    <div class="result-item">
+                        <label>CMYK:</label>
+                        <span id="cmyk-output">cmyk(0, 0, 0, 100)</span>
+                        <button class="copy-btn" data-copy="cmyk">📋</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2.6 导出为代码 -->
+            <section class="section export-code-section">
+                <h2>💾 导出为代码</h2>
+                <p class="section-desc">将当前颜色或调色板导出为多种代码格式</p>
+
+                <div class="export-controls">
+                    <div class="export-source">
+                        <label>导出内容:</label>
+                        <select id="export-source-select" class="export-select">
+                            <option value="current">当前颜色</option>
+                            <option value="harmony">和谐配色</option>
+                            <option value="palette">选择调色板...</option>
+                        </select>
+                    </div>
+
+                    <div class="export-format">
+                        <label>代码格式:</label>
+                        <select id="export-format-select" class="export-select">
+                            <option value="css">CSS 变量</option>
+                            <option value="scss">SCSS 变量</option>
+                            <option value="js">JavaScript</option>
+                            <option value="json">JSON</option>
+                            <option value="tailwind">Tailwind Config</option>
+                        </select>
+                    </div>
+
+                    <button id="generate-code-btn" class="primary-btn">生成代码</button>
+                </div>
+
+                <div id="export-code-result" class="export-code-result hidden">
+                    <div class="code-header">
+                        <span class="code-label">生成的代码:</span>
+                        <button id="copy-code-btn" class="secondary-btn">📋 复制代码</button>
+                    </div>
+                    <pre id="code-output" class="code-output"></pre>
+                </div>
+            </section>
+
+            <!-- 2.5 颜色对比度检测 -->
+            <section class="section contrast-check-section">
+                <h2>⚖️ 对比度检测</h2>
+                <p class="section-desc">检测文字颜色和背景颜色的对比度，确保可访问性</p>
+                <div class="contrast-inputs">
+                    <div class="contrast-color-input">
+                        <label>前景色（文字）:</label>
+                        <div class="color-picker-group">
+                            <input type="color" id="fg-color-picker" value="#000000">
+                            <input type="text" id="fg-color-text" placeholder="#000000" class="color-input-small">
+                        </div>
+                    </div>
+                    <div class="contrast-color-input">
+                        <label>背景色:</label>
+                        <div class="color-picker-group">
+                            <input type="color" id="bg-color-picker" value="#FFFFFF">
+                            <input type="text" id="bg-color-text" placeholder="#FFFFFF" class="color-input-small">
+                        </div>
+                    </div>
+                </div>
+                <div id="contrast-result" class="contrast-result">
+                    <div class="contrast-preview">
+                        <div id="contrast-preview-box" class="contrast-preview-box" style="background: #FFFFFF; color: #000000;">
+                            <span>示例文字 AaBbCc</span>
+                        </div>
+                    </div>
+                    <div class="contrast-info">
+                        <div class="contrast-ratio">
+                            <span class="ratio-label">对比度:</span>
+                            <span id="contrast-ratio-value" class="ratio-value">21:1</span>
+                        </div>
+                        <div class="wcag-ratings">
+                            <div class="wcag-item">
+                                <span class="wcag-label">WCAG AA 普通文字:</span>
+                                <span id="wcag-aa-normal" class="wcag-status pass">✓ 通过</span>
+                            </div>
+                            <div class="wcag-item">
+                                <span class="wcag-label">WCAG AA 大文字:</span>
+                                <span id="wcag-aa-large" class="wcag-status pass">✓ 通过</span>
+                            </div>
+                            <div class="wcag-item">
+                                <span class="wcag-label">WCAG AAA 普通文字:</span>
+                                <span id="wcag-aaa-normal" class="wcag-status pass">✓ 通过</span>
+                            </div>
+                            <div class="wcag-item">
+                                <span class="wcag-label">WCAG AAA 大文字:</span>
+                                <span id="wcag-aaa-large" class="wcag-status pass">✓ 通过</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. 色轮选择器 -->
+            <section class="section color-wheel-section">
+                <h2>🎨 色轮选择器</h2>
+                <div class="wheel-controls">
+                    <label>配色模式:</label>
+                    <select id="harmony-mode" class="harmony-select">
+                        <option value="complementary">互补色</option>
+                        <option value="triadic">三元色</option>
+                        <option value="analogous">类似色</option>
+                        <option value="split-complementary">分裂互补</option>
+                        <option value="tetradic">四元色</option>
+                    </select>
+                </div>
+                <div class="wheel-container">
+                    <canvas id="color-wheel-canvas" width="300" height="300"></canvas>
+                </div>
+                <div id="harmony-colors" class="harmony-colors">
+                    <!-- 动态生成和谐色 -->
+                </div>
+                <button id="save-harmony-btn" class="secondary-btn">保存为调色板</button>
+            </section>
+
+            <!-- 4. AI主题推荐 -->
+            <section class="section theme-recommend-section">
+                <h2>✨ 主题配色推荐</h2>
+                <div class="theme-categories">
+                    <button class="theme-cat-btn active" data-category="all">全部</button>
+                    <button class="theme-cat-btn" data-category="tech">科技</button>
+                    <button class="theme-cat-btn" data-category="nature">自然</button>
+                    <button class="theme-cat-btn" data-category="warm">温暖</button>
+                    <button class="theme-cat-btn" data-category="cool">冷峻</button>
+                    <button class="theme-cat-btn" data-category="medical">医疗</button>
+                    <button class="theme-cat-btn" data-category="finance">金融</button>
+                </div>
+                <div id="theme-list" class="theme-list">
+                    <!-- 动态加载主题 -->
+                </div>
+            </section>
+
+            <!-- 5. 我的调色板 -->
+            <section class="section palette-section">
+                <h2>📚 我的调色板</h2>
+                <div class="palette-header">
+                    <button id="new-palette-btn" class="secondary-btn">+ 新建调色板</button>
+                </div>
+                <div id="palette-list" class="palette-list">
+                    <!-- 动态加载用户调色板 -->
+                </div>
+            </section>
+
+            <!-- 6. 历史记录 -->
+            <section class="section history-section">
+                <h2>⏱️ 历史记录</h2>
+                <div class="history-controls">
+                    <button id="clear-history-btn" class="text-btn">清空历史</button>
+                </div>
+                <div id="history-list" class="history-list">
+                    <!-- 动态显示历史颜色 -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 取色放大镜遮罩层 -->
+    <div id="picker-overlay" class="picker-overlay hidden">
+        <div class="magnifier">
+            <canvas id="magnifier-canvas" width="150" height="150"></canvas>
+            <div class="magnifier-info">
+                <span id="magnifier-color">#FFFFFF</span>
+            </div>
+        </div>
+        <div class="picker-hint">点击任意位置拾取颜色 | ESC 取消</div>
+    </div>
+
+    <!-- 新建调色板弹窗 -->
+    <div id="new-palette-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3>新建调色板</h3>
+            <input type="text" id="palette-name-input" placeholder="调色板名称" class="modal-input">
+            <div class="modal-actions">
+                <button id="confirm-new-palette" class="primary-btn">确定</button>
+                <button id="cancel-new-palette" class="secondary-btn">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 引入脚本 -->
+    <script src="colorUtils.js"></script>
+    <script src="colorWheel.js"></script>
+    <script src="imageColorExtractor.js"></script>
+    <script src="themes.js"></script>
+    <script src="storage.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
